@@ -1,0 +1,189 @@
+# =============================================================================
+# GitHub custom-property backfill - Harness pipeline (separate from the report)
+#
+#   1. plan      dry-run: what WOULD be set. Writes nothing to GitHub.
+#   2. approve   a human reviews the plan summary + backfill_plan.csv and approves
+#   3. apply     re-computes the plan and writes ONLY if it still matches the approved hash
+#
+# The report pipeline stays read-only. This one is the only place the write token is used.
+# INCLUDE_CANDIDATES lets the weekly run label brand-new repos too: the plan lists each one with the
+# evidence for it, a person approves, and nothing is written unless the approved plan is unchanged.
+# Search for REPLACE_ - each needs a value from your Harness account.
+# Assumes this project lives in ./github-topics-report inside the info-reports repo.
+# =============================================================================
+pipeline:
+  name: GitHub Property Backfill
+  identifier: github_property_backfill
+  projectIdentifier: REPLACE_PROJECT_ID
+  orgIdentifier: REPLACE_ORG_ID
+  tags:
+    report: github
+  properties:
+    ci:
+      codebase:
+        connectorRef: REPLACE_GIT_CONNECTOR
+        repoName: info-reports
+        build: <+input>
+  variables:
+    - name: GH_ORGS
+      type: String
+      description: Comma-separated GitHub org(s)
+      required: true
+      value: <+input>
+    - name: LIMIT
+      type: String
+      description: "Only act on the first N repos (0 = all). Start with a small number, e.g. 5."
+      required: true
+      value: <+input>.default(5)
+    - name: INCLUDE_CANDIDATES
+      type: String
+      description: "none | high | medium - also propose labels for likely-member repos nobody has labelled yet (reviewed in the plan, like everything else)"
+      required: true
+      value: <+input>.default(none).allowedValues(none,high,medium)
+    - name: OVERWRITE
+      type: String
+      description: "true = also replace existing, different property values (default false)"
+      required: true
+      value: <+input>.default(false).allowedValues(true,false)
+  stages:
+    # -------------------------------------------------------------------------
+    # 1. PLAN (dry-run, read-only token)
+    # -------------------------------------------------------------------------
+    - stage:
+        name: Plan
+        identifier: plan
+        description: Dry-run - computes what would change and writes nothing
+        type: CI
+        spec:
+          cloneCodebase: true
+          platform:
+            os: Linux
+            arch: Amd64
+          runtime:
+            type: Cloud            # TODO: swap for your own infrastructure block if self-hosted
+            spec: {}
+          execution:
+            steps:
+              - step:
+                  type: Run
+                  name: Dry run
+                  identifier: dry_run
+                  timeout: 30m
+                  spec:
+                    connectorRef: REPLACE_DOCKER_CONNECTOR
+                    image: python:3.12-slim
+                    shell: Bash
+                    command: |-
+                      set -euo pipefail
+                      cd github-topics-report
+                      pip install --quiet -r requirements.txt
+                      export OUT_DIR=out
+                      python3 scripts/inventory.py
+                      python3 scripts/manifest.py
+                      EXTRA=""
+                      if [ "${LIMIT:-0}" -gt 0 ]; then EXTRA="$EXTRA --limit $LIMIT"; fi
+                      if [ "${OVERWRITE:-false}" = "true" ]; then EXTRA="$EXTRA --overwrite"; fi
+                      if [ "${INCLUDE_CANDIDATES:-none}" != "none" ]; then
+                        python3 scripts/enrich.py && python3 scripts/classify.py   # scores the likely members
+                        EXTRA="$EXTRA --include-candidates $INCLUDE_CANDIDATES"
+                      fi
+                      python3 scripts/backfill_properties.py $EXTRA
+                      export PLAN_HASH="$(cat out/backfill_plan_hash.txt)"
+                      export PLAN_SUMMARY="$(cat out/backfill_summary.txt)"
+                    envVariables:
+                      GITHUB_TOKEN: <+secrets.getValue("github_report_token")>      # read-only
+                      GH_ORGS: <+pipeline.variables.GH_ORGS>
+                      LIMIT: <+pipeline.variables.LIMIT>
+                      OVERWRITE: <+pipeline.variables.OVERWRITE>
+                      INCLUDE_CANDIDATES: <+pipeline.variables.INCLUDE_CANDIDATES>
+                    outputVariables:
+                      - name: PLAN_HASH
+                        type: String
+                        value: PLAN_HASH
+                      - name: PLAN_SUMMARY
+                        type: String
+                        value: PLAN_SUMMARY
+              # TODO: add an "Upload Artifacts" step (S3 / GCS / Artifactory) for
+              #   github-topics-report/out/backfill_plan.csv
+              # so approvers can see exactly which repos will change, not just the counts.
+
+    # -------------------------------------------------------------------------
+    # 2. APPROVE
+    # -------------------------------------------------------------------------
+    - stage:
+        name: Approve plan
+        identifier: approve_plan
+        description: A person reviews the plan before anything is written
+        type: Approval
+        spec:
+          execution:
+            steps:
+              - step:
+                  type: HarnessApproval
+                  name: Approve backfill
+                  identifier: approve_backfill
+                  timeout: 1d
+                  spec:
+                    approvalMessage: |-
+                      Review the dry-run plan (backfill_plan.csv) before approving.
+                      <+pipeline.stages.plan.spec.execution.steps.dry_run.output.outputVariables.PLAN_SUMMARY>
+                    includePipelineExecutionHistory: true
+                    isAutoRejectEnabled: false
+                    approvers:
+                      userGroups:
+                        - REPLACE_APPROVER_GROUP
+                      minimumCount: 1
+                      disallowPipelineExecutor: false
+                    approverInputs: []
+
+    # -------------------------------------------------------------------------
+    # 3. APPLY (write token; aborts if the plan differs from what was approved)
+    # -------------------------------------------------------------------------
+    - stage:
+        name: Apply
+        identifier: apply
+        description: Writes the approved property values
+        type: CI
+        spec:
+          cloneCodebase: true
+          platform:
+            os: Linux
+            arch: Amd64
+          runtime:
+            type: Cloud
+            spec: {}
+          execution:
+            steps:
+              - step:
+                  type: Run
+                  name: Apply approved plan
+                  identifier: apply_plan
+                  timeout: 30m
+                  spec:
+                    connectorRef: REPLACE_DOCKER_CONNECTOR
+                    image: python:3.12-slim
+                    shell: Bash
+                    command: |-
+                      set -euo pipefail
+                      cd github-topics-report
+                      pip install --quiet -r requirements.txt
+                      export OUT_DIR=out
+                      python3 scripts/inventory.py
+                      python3 scripts/manifest.py
+                      EXTRA=""
+                      if [ "${LIMIT:-0}" -gt 0 ]; then EXTRA="$EXTRA --limit $LIMIT"; fi
+                      if [ "${OVERWRITE:-false}" = "true" ]; then EXTRA="$EXTRA --overwrite"; fi
+                      if [ "${INCLUDE_CANDIDATES:-none}" != "none" ]; then
+                        python3 scripts/enrich.py && python3 scripts/classify.py   # scores the likely members
+                        EXTRA="$EXTRA --include-candidates $INCLUDE_CANDIDATES"
+                      fi
+                      # Aborts without writing if the recomputed plan no longer matches the approved hash.
+                      python3 scripts/backfill_properties.py $EXTRA --apply --expect-hash "$APPROVED_HASH"
+                    envVariables:
+                      GITHUB_TOKEN: <+secrets.getValue("github_report_token")>        # read-only, for the scan
+                      GITHUB_WRITE_TOKEN: <+secrets.getValue("github_property_write_token")>   # TODO: custom-properties write
+                      GH_ORGS: <+pipeline.variables.GH_ORGS>
+                      LIMIT: <+pipeline.variables.LIMIT>
+                      OVERWRITE: <+pipeline.variables.OVERWRITE>
+                      INCLUDE_CANDIDATES: <+pipeline.variables.INCLUDE_CANDIDATES>
+                      APPROVED_HASH: <+pipeline.stages.plan.spec.execution.steps.dry_run.output.outputVariables.PLAN_HASH>
