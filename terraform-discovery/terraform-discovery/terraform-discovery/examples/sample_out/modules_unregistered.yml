@@ -1,0 +1,50 @@
+# Modules found by the scan that are not on config/modules.yml.
+# Review, fill in `owner`, then paste under `modules:` (or open a PR). Entries are matched on `match`.
+modules:
+- id: local-acme-app-one-modules-thing
+  match: local:acme/app-one/modules/thing
+  kind: local
+  owner: ''
+  status: needs_review
+  first_seen: '2026-12-02'
+  seen_in:
+  - acme/app-one
+  versions_seen: []
+- id: github-com-acme-terraform-modules-aws-s3
+  match: github.com/acme/terraform-modules//aws/s3
+  kind: git
+  owner: ''
+  status: needs_review
+  first_seen: '2026-12-02'
+  seen_in:
+  - acme/app-one
+  versions_seen:
+  - main
+- id: github-com-acme-terraform-modules-aws-sns
+  match: github.com/acme/terraform-modules//aws/sns
+  kind: git
+  owner: ''
+  status: needs_review
+  first_seen: '2026-12-02'
+  seen_in:
+  - acme/app-one
+  versions_seen:
+  - v0.3.0
+- id: github-com-acme-terraform-modules-aws-sqs
+  match: github.com/acme/terraform-modules//aws/sqs
+  kind: git
+  owner: ''
+  status: needs_review
+  first_seen: '2026-12-02'
+  seen_in:
+  - acme/app-one
+  versions_seen: []
+- id: local-acme-terraform-modules-new-relic-alerts-common
+  match: local:acme/terraform-modules/new_relic/alerts/common
+  kind: local
+  owner: ''
+  status: needs_review
+  first_seen: '2026-12-02'
+  seen_in:
+  - acme/terraform-modules
+  versions_seen: []

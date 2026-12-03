@@ -1,0 +1,32 @@
+# =============================================================================
+# Known Terraform modules ("things to check")
+#
+# The report lists EVERY module call it finds, whether or not it is on this list.
+# This list only drives the `registered` column and the "unregistered modules" output:
+# anything found that matches nothing here is written to out/modules_unregistered.yml
+# with a ready-to-paste entry, so this file grows as discovery runs.
+#
+# `match` is the canonical module source (no ?ref=, no version) with shell-style `*` wildcards:
+#   git        github.com/<org>/<repo>//<subdir>        e.g. github.com/acme/terraform-modules//aws/s3
+#   registry   <namespace>/<name>/<provider>            e.g. terraform-aws-modules/vpc/aws
+#   local      local:<org>/<repo>/<path in repo>        e.g. local:acme/app-one/modules/*
+# A repo-wide pattern needs the trailing wildcard:  github.com/acme/terraform-modules//*
+# =============================================================================
+track_local: true      # list repo-private (./path) modules too; false = treat them as ignored
+
+# Matches here are reported as `ignored` instead of `no`, and never proposed.
+ignore: []
+
+modules:
+  - id: new-relic-rds-alerts
+    match: github.com/acme/terraform-modules//new_relic/alerts/rds_alerts
+    owner: platform
+  - id: aws-vpc
+    match: terraform-aws-modules/vpc/aws
+    owner: platform
+  - id: aws-iam
+    match: github.com/acme/terraform-modules//aws/iam
+    owner: platform
+  - id: aws-tags
+    match: github.com/acme/terraform-modules//aws/tags
+    owner: platform

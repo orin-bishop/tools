@@ -1,0 +1,136 @@
+# =============================================================================
+# Terraform Discovery - Harness pipeline
+#
+# One CI stage:
+#   1. scan_terraform   Run step. Resolves the repo list (manifest or org), sparse-fetches only *.tf and
+#                       .terraform.lock.hcl from each repo, scans, writes ./out (report.html, CSVs, JSON).
+#   2. publish_report   PLACEHOLDER. Step template / upload for ./out (S3, GCS, Artifactory, Confluence...).
+#
+# Search for REPLACE_ - each one needs a value from your Harness account.
+# Not validated against a live Harness account: import it, fix any schema complaints, run with LIMIT=5 first.
+#
+# Token: one read-only secret. It needs "Contents: read" on the repos in scope, plus (only when using
+# PROGRAM with GH_ORGS) permission to read the org's custom property values.
+# =============================================================================
+pipeline:
+  name: Terraform Discovery
+  identifier: terraform_discovery
+  projectIdentifier: REPLACE_PROJECT_ID
+  orgIdentifier: REPLACE_ORG_ID
+  tags:
+    report: terraform
+  properties:
+    ci:
+      codebase:
+        connectorRef: REPLACE_GIT_CONNECTOR     # connector for the repo that holds this project
+        repoName: REPLACE_REPO_HOLDING_THIS_PROJECT
+        build: <+input>
+  variables:
+    - name: MANIFEST_REPO
+      type: String
+      description: "org/repo holding the repo manifest (the repos list). Leave blank to list GH_ORGS instead."
+      value: REPLACE_ORG/REPLACE_MANIFEST_REPO
+    - name: MANIFEST_PATH
+      type: String
+      description: Path of the manifest inside MANIFEST_REPO
+      value: repos.json
+    - name: GH_ORGS
+      type: String
+      description: "Comma-separated GitHub org(s). Used for default org of bare repo names, and as the repo source when MANIFEST_REPO is blank."
+      required: true
+      value: <+input>
+    - name: PROGRAM
+      type: String
+      description: "Only this program. Blank = ALL programs (the report has a program column to slice by)."
+      value: ""
+    - name: LIMIT
+      type: String
+      description: "Only the first N repos (0 = all). Start a new setup with 5."
+      value: "0"
+    - name: FAIL_ON_UNREGISTERED
+      type: String
+      description: "true = fail the run when a module is not on config/modules.yml. Default false: report only."
+      value: "false"
+    - name: MAX_WORKERS
+      type: String
+      description: Parallel clones
+      value: "4"
+  stages:
+    - stage:
+        name: Discover
+        identifier: discover
+        type: CI
+        spec:
+          cloneCodebase: true
+          platform:
+            os: Linux
+            arch: Amd64
+          runtime:
+            type: Cloud                        # or your K8s/VM infrastructure block
+            spec: {}
+          execution:
+            steps:
+              - step:
+                  type: Run
+                  name: Scan Terraform
+                  identifier: scan_terraform
+                  timeout: 60m
+                  spec:
+                    connectorRef: REPLACE_DOCKER_CONNECTOR
+                    image: python:3.12            # full image: includes git
+                    shell: Sh
+                    envVariables:
+                      GITHUB_TOKEN: <+secrets.getValue("REPLACE_github_read_token")>
+                      MANIFEST_REPO: <+pipeline.variables.MANIFEST_REPO>
+                      MANIFEST_PATH: <+pipeline.variables.MANIFEST_PATH>
+                      GH_ORGS: <+pipeline.variables.GH_ORGS>
+                      PROGRAM: <+pipeline.variables.PROGRAM>
+                      LIMIT: <+pipeline.variables.LIMIT>
+                      FAIL_ON_UNREGISTERED: <+pipeline.variables.FAIL_ON_UNREGISTERED>
+                      MAX_WORKERS: <+pipeline.variables.MAX_WORKERS>
+                      # GitHub Enterprise Server or a mirror? Uncomment and set:
+                      # GITHUB_API_URL: https://ghe.example.com/api/v3
+                      # GITHUB_WEB_URL: https://ghe.example.com
+                    command: |
+                      set -eu
+                      python3 -m pip install --quiet pyyaml
+                      # Run all stages. The report is written even when the exit code is non-zero (gate = 3).
+                      rc=0
+                      python3 scripts/tf_discovery.py run --out out --checkout-dir checkouts || rc=$?
+                      # Expose headline numbers as output variables for later steps / notifications.
+                      if [ -f out/summary.env ]; then set -a; . out/summary.env; set +a; fi
+                      exit $rc
+                    outputVariables:
+                      - name: TF_REPOS_SCANNED
+                      - name: TF_MODULE_CALLS
+                      - name: TF_DISTINCT_MODULES
+                      - name: TF_UNREGISTERED_MODULES
+                      - name: TF_FETCH_FAILURES
+                      - name: TF_PARSE_ERRORS
+                    resources:
+                      limits:
+                        memory: 2Gi
+                        cpu: "1"
+
+              # ---- PLACEHOLDER: publish ./out ------------------------------------------------------
+              # Replace with whatever you already use for reports (S3/GCS/Artifactory upload step, or the
+              # Confluence + email step templates from the GitHub topics report). Files to ship:
+              #   out/report.html                 human report, open in a browser
+              #   out/terraform_inventory.csv     everything, one row per finding
+              #   out/modules_summary.csv         module catalog (versions in use / drift)
+              #   out/providers_summary.csv       provider constraints and locked versions
+              #   out/modules_unregistered.yml    entries to add to config/modules.yml
+              #   out/terraform_inventory.json    same data for other tooling
+              - step:
+                  type: Run
+                  name: Publish Report (REPLACE)
+                  identifier: publish_report
+                  when:
+                    stageStatus: All
+                  spec:
+                    connectorRef: REPLACE_DOCKER_CONNECTOR
+                    image: alpine:3.20
+                    shell: Sh
+                    command: |
+                      echo "Replace this step with your upload / template step."
+                      ls -l out/

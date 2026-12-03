@@ -1,0 +1,10 @@
+{
+  "platform-team": {
+    "program": "viz",
+    "repos": ["acme/app-one", "https://github.com/acme/terraform-modules.git"]
+  },
+  "data-team": {
+    "program": "pet",
+    "repos": [{"name": "broken"}, "git@github.com:acme/no-terraform.git", "acme/does-not-exist"]
+  }
+}

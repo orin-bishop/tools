@@ -1,0 +1,6 @@
+source,source_type,repos,call_sites,versions_in_use,distinct_versions,pin_types,registered,registry_id
+local:acme/app-one/modules/thing,local,1,2,(local) (2),1,local (2),no,
+github.com/acme/terraform-modules//aws/s3,git,1,1,main (1),1,branch-or-other (1),no,
+github.com/acme/terraform-modules//aws/sns,git,1,1,v0.3.0 (1),1,tag (1),no,
+github.com/acme/terraform-modules//aws/sqs,git,1,1,(none) (1),1,unpinned (1),no,
+local:acme/terraform-modules/new_relic/alerts/common,local,1,1,(local) (1),1,local (1),no,

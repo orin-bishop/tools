@@ -1,0 +1,11 @@
+source,source_type,repos,call_sites,versions_in_use,distinct_versions,pin_types,registered,registry_id
+github.com/acme/terraform-modules//new_relic/alerts/rds_alerts,git,1,2,"v1.3.0 (1), v1.4.2 (1)",2,tag (2),yes,new-relic-rds-alerts
+local:acme/app-one/modules/thing,local,1,2,(local) (2),1,local (2),no,
+${var.module_base}//aws/kms?ref=v9.9.9,dynamic,1,1,v9.9.9 (1),1,dynamic (1),n/a,
+github.com/acme/terraform-modules//aws/iam,git,1,1,0123456789abcdef0123456789abcdef01234567 (1),1,sha (1),yes,aws-iam
+github.com/acme/terraform-modules//aws/s3,git,1,1,main (1),1,branch-or-other (1),no,
+github.com/acme/terraform-modules//aws/sns,git,1,1,v0.3.0 (1),1,tag (1),no,
+github.com/acme/terraform-modules//aws/sqs,git,1,1,(none) (1),1,unpinned (1),no,
+github.com/acme/terraform-modules//aws/tags,git,1,1,v2.0.0 (1),1,tag (1),yes,aws-tags
+local:acme/terraform-modules/new_relic/alerts/common,local,1,1,(local) (1),1,local (1),no,
+terraform-aws-modules/vpc/aws,registry,1,1,5.1.0 (1),1,exact (1),yes,aws-vpc
