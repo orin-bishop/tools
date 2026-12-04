@@ -1,0 +1,20 @@
+object_type,object_id,account_id,name,team,subtype,class,confidence,reason,terraform_input
+policy,11,1001,payments-api-latency,payments,,covered,high,found in Terraform state,yes
+policy,12,1001,payments-empty,payments,,retire,,review for removal: POLICY_NO_CONDITIONS,yes
+policy,13,1001,platform-hosts,platform,,covered_low_confidence,low,name matches tfvars or state; ID did not match,yes
+policy,14,1001,legacy test policy,platform,,convertible,,supported by the modules; not in Terraform,yes
+condition,101,1001,payments latency high,payments,nrql_static,covered,high,found in Terraform state,yes
+condition,102,1001,payments traffic drop,payments,nrql_baseline,retire,,review for removal: CONDITION_DISABLED,yes
+condition,103,1001,platform copy of latency,payments,nrql_static,convertible,,supported by the modules; not in Terraform,yes
+condition,104,1001,platform cpu,unresolved,nrql_static,convertible,,supported by the modules; not in Terraform,yes
+condition,9002,1001,legacy ping,platform,synthetics,needs_capability,,condition family 'synthetics' is not expressed by the modules,yes
+condition,9001,1001,legacy apm error rate,platform,apm,needs_capability,,condition family 'apm' is not expressed by the modules,yes
+destination,d-1,1001,payments slack,payments,SLACK,covered,high,found in Terraform state,yes
+destination,d-2,1001,platform email,shared,EMAIL,convertible,,supported by the modules; not in Terraform,yes
+destination,d-3,1001,orphan webhook,unassigned,WEBHOOK,retire,,review for removal: DESTINATION_UNUSED,yes
+channel,ch-1,1001,payments to slack,payments,SLACK,covered,high,found in Terraform state,yes
+channel,ch-2,1001,platform to email,shared,EMAIL,convertible,,supported by the modules; not in Terraform,yes
+channel,ch-3,1001,unused channel,unassigned,EMAIL,retire,,review for removal: CHANNEL_UNUSED,yes
+workflow,w-1,1001,payments workflow,payments,,covered,high,found in Terraform state,yes
+workflow,w-2,1001,platform workflow (off),platform,,retire,,review for removal: WORKFLOW_DISABLED,yes
+muting_rule,m-1,1001,platform maintenance mute,platform,,needs_capability,,muting rule is not expressed by the modules,yes

@@ -1,0 +1,2 @@
+object_type,object_id,account_id,name,owner_team,owner_confidence,owner_status,evidence,candidates,used_by_teams,flags
+condition,104,1001,platform cpu,unresolved,low,conflict,payments [50] service 'cpuPercent' (contains) found | platform [50] service 'SystemSample' (contains) found | platform [40] inherited from policy 13 (platform),payments:50; platform:50,,

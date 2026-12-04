@@ -1,0 +1,103 @@
+# SKETCH ONLY - not validated against your Harness setup.
+# Adapt stage type, runtime/infrastructure, connectors, secret names, and the publish and
+# archive steps to the pipeline you already run. Two rules to keep:
+#   1. The New Relic key is a READ-ONLY User API key held in the Harness secrets manager.
+#   2. Collect and Terraform-read run in parallel; Build waits for both (see the plan doc diagram).
+#
+# Every stage is a plain `python3 -m nr_discovery <stage> --run-dir runs/<execution id>` call, so
+# you can run the same commands locally to debug.
+pipeline:
+  name: NR Alerting Discovery
+  identifier: nr_alerting_discovery
+  projectIdentifier: <your_project>
+  orgIdentifier: <your_org>
+  tags: {}
+  stages:
+    - stage:
+        name: Discovery
+        identifier: discovery
+        type: CI
+        spec:
+          cloneCodebase: true            # clones the repo that holds nr_discovery/
+          platform:
+            os: Linux
+            arch: Amd64
+          runtime:
+            type: Cloud                  # replace with the runtime your existing pipelines use
+            spec: {}
+          execution:
+            steps:
+              - step:
+                  type: Run
+                  name: 1 Preflight
+                  identifier: preflight
+                  spec:
+                    # connectorRef / image: use your approved Python 3.9+ image if your runtime needs one
+                    shell: Sh
+                    command: |
+                      python3 -m nr_discovery preflight --run-dir runs/<+pipeline.executionId>
+                    envVariables:
+                      NEW_RELIC_API_KEY: <+secrets.getValue("nr_user_api_key_readonly")>
+                      NEW_RELIC_REGION: US   # or EU
+
+              - parallel:
+                  - step:
+                      type: Run
+                      name: 2a Collect
+                      identifier: collect
+                      spec:
+                        shell: Sh
+                        command: |
+                          python3 -m nr_discovery collect --run-dir runs/<+pipeline.executionId>
+                        envVariables:
+                          NEW_RELIC_API_KEY: <+secrets.getValue("nr_user_api_key_readonly")>
+                          NEW_RELIC_REGION: US
+                  - step:
+                      type: Run
+                      name: 2b Read Terraform
+                      identifier: read_terraform
+                      spec:
+                        shell: Sh
+                        # Produce state JSON with READ-ONLY backend credentials, then summarize it.
+                        # Adjust the path and init flags to how your repo and backend are set up.
+                        command: |
+                          terraform -chdir=<path-to-terraform-root> init -input=false
+                          terraform -chdir=<path-to-terraform-root> show -json > runs/<+pipeline.executionId>/state.json
+                          python3 -m nr_discovery terraform --run-dir runs/<+pipeline.executionId> \
+                            --tf-state runs/<+pipeline.executionId>/state.json \
+                            --tfvars-dir <path-to-tfvars-directory>
+
+              - step:
+                  type: Run
+                  name: 3-5 Build (normalize, ownership, analyze, render)
+                  identifier: build
+                  spec:
+                    shell: Sh
+                    command: |
+                      python3 -m nr_discovery build --run-dir runs/<+pipeline.executionId> \
+                        --ownership-dir ownership \
+                        --capabilities capabilities.json
+
+              - step:
+                  type: Run
+                  name: 6a Publish to Confluence
+                  identifier: publish
+                  spec:
+                    shell: Sh
+                    # Call your EXISTING publishing mechanism here with:
+                    #   runs/<+pipeline.executionId>/report_fragment.html  (body only)
+                    #   runs/<+pipeline.executionId>/report.html           (full page)
+                    # Check which body format it accepts. Keep the page internal-only.
+                    command: |
+                      echo "replace with your existing Confluence publish step"
+
+              - step:
+                  type: Run
+                  name: 6b Archive run files
+                  identifier: archive
+                  spec:
+                    shell: Sh
+                    # Keep runs/<+pipeline.executionId>/ (raw JSON, CSV, report) as a pipeline artifact
+                    # using the artifact/storage step your org has approved.
+                    command: |
+                      ls -R runs/<+pipeline.executionId>

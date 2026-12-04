@@ -1,0 +1,16 @@
+from_type,from_id,from_name,relation,to_type,to_id,to_name,to_found,account_id,from_owner,to_owner,cross_team
+policy,11,payments-api-latency,contains,condition,101,payments latency high,true,1001,payments,payments,false
+policy,11,payments-api-latency,contains,condition,102,payments traffic drop,true,1001,payments,payments,false
+policy,13,platform-hosts,contains,condition,103,platform copy of latency,true,1001,platform,payments,true
+policy,13,platform-hosts,contains,condition,104,platform cpu,true,1001,platform,,false
+policy,13,platform-hosts,contains,condition,9002,legacy ping,true,1001,platform,platform,false
+policy,14,legacy test policy,contains,condition,9001,legacy apm error rate,true,1001,platform,platform,false
+workflow,w-1,payments workflow,routes,policy,11,payments-api-latency,true,1001,payments,payments,false
+workflow,w-1,payments workflow,notifies,channel,ch-1,payments to slack,true,1001,payments,payments,false
+workflow,w-1,payments workflow,notifies,channel,ch-2,platform to email,true,1001,payments,,false
+workflow,w-2,platform workflow (off),routes,policy,13,platform-hosts,true,1001,platform,platform,false
+workflow,w-2,platform workflow (off),notifies,channel,ch-2,platform to email,true,1001,platform,,false
+channel,ch-1,payments to slack,delivers_via,destination,d-1,payments slack,true,1001,payments,payments,false
+channel,ch-2,platform to email,delivers_via,destination,d-2,platform email,true,1001,,,false
+channel,ch-3,unused channel,delivers_via,destination,d-2,platform email,true,1001,,,false
+muting_rule,m-1,platform maintenance mute,mutes,policy,13,platform-hosts,true,1001,platform,platform,false

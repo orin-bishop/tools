@@ -1,0 +1,4 @@
+service,match_type,team,applies_to,weight,note
+checkout,contains,payments,,,checkout service belongs to payments
+SystemSample,contains,platform,,,host metrics are platform
+cpuPercent,contains,payments,,,deliberate disagreement for the conflict test

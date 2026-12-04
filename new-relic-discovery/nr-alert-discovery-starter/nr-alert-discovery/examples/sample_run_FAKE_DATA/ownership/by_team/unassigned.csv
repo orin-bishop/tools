@@ -1,0 +1,3 @@
+object_type,object_id,account_id,name,owner_team,owner_confidence,owner_status,evidence,candidates,used_by_teams,flags
+channel,ch-3,1001,unused channel,unassigned,none,unowned,,,,
+destination,d-3,1001,orphan webhook,unassigned,none,unowned,,,,

@@ -1,0 +1,267 @@
+[
+  {
+    "account_id": "1001",
+    "candidates": "payments:60",
+    "evidence": "payments [60] name rule 'prefix-team' matched 'payments-' | payments [30] 1 of 2 conditions point to payments",
+    "flags": [],
+    "name": "payments-api-latency",
+    "object_id": "11",
+    "object_type": "policy",
+    "owner_confidence": "medium",
+    "owner_status": "owned",
+    "owner_team": "payments",
+    "used_by_teams": [
+      "payments"
+    ]
+  },
+  {
+    "account_id": "1001",
+    "candidates": "payments:60",
+    "evidence": "payments [60] name rule 'prefix-team' matched 'payments-'",
+    "flags": [],
+    "name": "payments-empty",
+    "object_id": "12",
+    "object_type": "policy",
+    "owner_confidence": "medium",
+    "owner_status": "owned",
+    "owner_team": "payments",
+    "used_by_teams": []
+  },
+  {
+    "account_id": "1001",
+    "candidates": "platform:60",
+    "evidence": "platform [60] name rule 'prefix-team' matched 'platform-'",
+    "flags": [],
+    "name": "platform-hosts",
+    "object_id": "13",
+    "object_type": "policy",
+    "owner_confidence": "medium",
+    "owner_status": "owned",
+    "owner_team": "platform",
+    "used_by_teams": [
+      "platform"
+    ]
+  },
+  {
+    "account_id": "1001",
+    "candidates": "platform:100",
+    "evidence": "platform [100] overrides.csv row 2: legacy policy confirmed as platform by the team lead",
+    "flags": [],
+    "name": "legacy test policy",
+    "object_id": "14",
+    "object_type": "policy",
+    "owner_confidence": "high",
+    "owner_status": "owned",
+    "owner_team": "platform",
+    "used_by_teams": []
+  },
+  {
+    "account_id": "1001",
+    "candidates": "payments:50",
+    "evidence": "payments [50] service 'checkout' (contains) found | payments [40] inherited from policy 11 (payments)",
+    "flags": [],
+    "name": "payments latency high",
+    "object_id": "101",
+    "object_type": "condition",
+    "owner_confidence": "medium",
+    "owner_status": "owned",
+    "owner_team": "payments",
+    "used_by_teams": []
+  },
+  {
+    "account_id": "1001",
+    "candidates": "payments:40",
+    "evidence": "payments [40] inherited from policy 11 (payments)",
+    "flags": [],
+    "name": "payments traffic drop",
+    "object_id": "102",
+    "object_type": "condition",
+    "owner_confidence": "medium",
+    "owner_status": "owned",
+    "owner_team": "payments",
+    "used_by_teams": []
+  },
+  {
+    "account_id": "1001",
+    "candidates": "payments:50; platform:40",
+    "evidence": "payments [50] service 'checkout' (contains) found | platform [40] inherited from policy 13 (platform)",
+    "flags": [],
+    "name": "platform copy of latency",
+    "object_id": "103",
+    "object_type": "condition",
+    "owner_confidence": "medium",
+    "owner_status": "owned",
+    "owner_team": "payments",
+    "used_by_teams": []
+  },
+  {
+    "account_id": "1001",
+    "candidates": "payments:50; platform:50",
+    "evidence": "payments [50] service 'cpuPercent' (contains) found | platform [50] service 'SystemSample' (contains) found | platform [40] inherited from policy 13 (platform)",
+    "flags": [],
+    "name": "platform cpu",
+    "object_id": "104",
+    "object_type": "condition",
+    "owner_confidence": "low",
+    "owner_status": "conflict",
+    "owner_team": "unresolved",
+    "used_by_teams": []
+  },
+  {
+    "account_id": "1001",
+    "candidates": "platform:40",
+    "evidence": "platform [40] inherited from policy 13 (platform)",
+    "flags": [],
+    "name": "legacy ping",
+    "object_id": "9002",
+    "object_type": "condition",
+    "owner_confidence": "medium",
+    "owner_status": "owned",
+    "owner_team": "platform",
+    "used_by_teams": []
+  },
+  {
+    "account_id": "1001",
+    "candidates": "platform:40",
+    "evidence": "platform [40] inherited from policy 14 (platform)",
+    "flags": [],
+    "name": "legacy apm error rate",
+    "object_id": "9001",
+    "object_type": "condition",
+    "owner_confidence": "medium",
+    "owner_status": "owned",
+    "owner_team": "platform",
+    "used_by_teams": []
+  },
+  {
+    "account_id": "1001",
+    "candidates": "payments:45",
+    "evidence": "payments [45] routes only policies owned by payments",
+    "flags": [],
+    "name": "payments workflow",
+    "object_id": "w-1",
+    "object_type": "workflow",
+    "owner_confidence": "medium",
+    "owner_status": "owned",
+    "owner_team": "payments",
+    "used_by_teams": [
+      "payments"
+    ]
+  },
+  {
+    "account_id": "1001",
+    "candidates": "platform:45",
+    "evidence": "platform [45] routes only policies owned by platform",
+    "flags": [],
+    "name": "platform workflow (off)",
+    "object_id": "w-2",
+    "object_type": "workflow",
+    "owner_confidence": "medium",
+    "owner_status": "owned",
+    "owner_team": "platform",
+    "used_by_teams": [
+      "platform"
+    ]
+  },
+  {
+    "account_id": "1001",
+    "candidates": "payments:35",
+    "evidence": "payments [35] only used by workflows owned by payments",
+    "flags": [],
+    "name": "payments to slack",
+    "object_id": "ch-1",
+    "object_type": "channel",
+    "owner_confidence": "low",
+    "owner_status": "owned",
+    "owner_team": "payments",
+    "used_by_teams": [
+      "payments"
+    ]
+  },
+  {
+    "account_id": "1001",
+    "candidates": "",
+    "evidence": "",
+    "flags": [],
+    "name": "platform to email",
+    "object_id": "ch-2",
+    "object_type": "channel",
+    "owner_confidence": "none",
+    "owner_status": "shared",
+    "owner_team": "shared",
+    "used_by_teams": [
+      "payments",
+      "platform"
+    ]
+  },
+  {
+    "account_id": "1001",
+    "candidates": "",
+    "evidence": "",
+    "flags": [],
+    "name": "unused channel",
+    "object_id": "ch-3",
+    "object_type": "channel",
+    "owner_confidence": "none",
+    "owner_status": "unowned",
+    "owner_team": "unassigned",
+    "used_by_teams": []
+  },
+  {
+    "account_id": "1001",
+    "candidates": "payments:35",
+    "evidence": "payments [35] only used by channels owned by payments",
+    "flags": [],
+    "name": "payments slack",
+    "object_id": "d-1",
+    "object_type": "destination",
+    "owner_confidence": "low",
+    "owner_status": "owned",
+    "owner_team": "payments",
+    "used_by_teams": [
+      "payments"
+    ]
+  },
+  {
+    "account_id": "1001",
+    "candidates": "",
+    "evidence": "",
+    "flags": [],
+    "name": "platform email",
+    "object_id": "d-2",
+    "object_type": "destination",
+    "owner_confidence": "none",
+    "owner_status": "shared",
+    "owner_team": "shared",
+    "used_by_teams": [
+      "payments",
+      "platform"
+    ]
+  },
+  {
+    "account_id": "1001",
+    "candidates": "",
+    "evidence": "",
+    "flags": [],
+    "name": "orphan webhook",
+    "object_id": "d-3",
+    "object_type": "destination",
+    "owner_confidence": "none",
+    "owner_status": "unowned",
+    "owner_team": "unassigned",
+    "used_by_teams": []
+  },
+  {
+    "account_id": "1001",
+    "candidates": "platform:45",
+    "evidence": "platform [45] mutes only alerts owned by platform",
+    "flags": [],
+    "name": "platform maintenance mute",
+    "object_id": "m-1",
+    "object_type": "muting_rule",
+    "owner_confidence": "medium",
+    "owner_status": "owned",
+    "owner_team": "platform",
+    "used_by_teams": []
+  }
+]

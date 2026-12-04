@@ -1,0 +1,9 @@
+object_type,object_id,account_id,name,owner_team,owner_confidence,owner_status,evidence,candidates,used_by_teams,flags
+policy,13,1001,platform-hosts,platform,medium,owned,platform [60] name rule 'prefix-team' matched 'platform-',platform:60,platform,
+policy,14,1001,legacy test policy,platform,high,owned,platform [100] overrides.csv row 2: legacy policy confirmed as platform by the team lead,platform:100,,
+condition,9002,1001,legacy ping,platform,medium,owned,platform [40] inherited from policy 13 (platform),platform:40,,
+condition,9001,1001,legacy apm error rate,platform,medium,owned,platform [40] inherited from policy 14 (platform),platform:40,,
+workflow,w-2,1001,platform workflow (off),platform,medium,owned,platform [45] routes only policies owned by platform,platform:45,platform,
+channel,ch-2,1001,platform to email,shared,none,uses (shared),,,payments;platform,
+destination,d-2,1001,platform email,shared,none,uses (shared),,,payments;platform,
+muting_rule,m-1,1001,platform maintenance mute,platform,medium,owned,platform [45] mutes only alerts owned by platform,platform:45,,

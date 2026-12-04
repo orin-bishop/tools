@@ -1,0 +1,9 @@
+{
+  "_comment": "Edit to match what YOUR Terraform modules and tfvars schema express today. Defaults reflect what the New Relic provider can do, not your repo. Remove anything your modules cannot express.",
+  "policy": true,
+  "condition_families": ["nrql_static", "nrql_baseline", "nrql_outlier"],
+  "destination_types": ["EMAIL", "SLACK", "WEBHOOK", "PAGERDUTY_SERVICE_INTEGRATION", "PAGERDUTY_ACCOUNT_INTEGRATION", "SERVICE_NOW", "JIRA", "MOBILE_PUSH", "EVENT_BRIDGE"],
+  "channel": true,
+  "workflow": true,
+  "muting_rule": false
+}

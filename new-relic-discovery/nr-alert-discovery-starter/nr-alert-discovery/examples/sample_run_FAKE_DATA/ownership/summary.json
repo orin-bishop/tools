@@ -1,0 +1,54 @@
+{
+  "cross_team_edges": 1,
+  "evidence_sources": {
+    "inherited_from_policy": 3,
+    "mutes_team_alerts": 1,
+    "name_rule:prefix-team": 3,
+    "override": 1,
+    "routes_team_policies": 2,
+    "service": 2,
+    "used_by_team": 2
+  },
+  "registry_loaded": true,
+  "registry_teams_without_objects": [],
+  "rules_loaded": {
+    "accounts": 0,
+    "name_rules": 1,
+    "overrides": 1,
+    "services": 3,
+    "teams": 2
+  },
+  "status_counts": {
+    "conflict": 1,
+    "owned": 14,
+    "shared": 2,
+    "unowned": 2
+  },
+  "team_matrix": {
+    "payments": {
+      "channel": 1,
+      "condition": 3,
+      "destination": 1,
+      "policy": 2,
+      "workflow": 1
+    },
+    "platform": {
+      "condition": 2,
+      "muting_rule": 1,
+      "policy": 2,
+      "workflow": 1
+    },
+    "shared": {
+      "channel": 1,
+      "destination": 1
+    },
+    "unassigned": {
+      "channel": 1,
+      "destination": 1
+    },
+    "unresolved": {
+      "condition": 1
+    }
+  },
+  "teams_not_in_registry": []
+}

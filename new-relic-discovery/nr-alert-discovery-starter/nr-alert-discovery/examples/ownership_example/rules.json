@@ -1,0 +1,49 @@
+{
+  "_comment": "Settings and naming rules for deciding which team owns what. Edit freely; JSON has no comments, so notes live in 'description' fields. See ownership/README.md.",
+  "settings": {
+    "weights": {
+      "override": 100, "workflow_filter_tag": 80, "tag": 80, "name_rule": 60, "service": 50,
+      "routes_team_policies": 45, "mutes_team_alerts": 45, "inherited_from_policy": 40,
+      "used_by_team": 35, "children_majority": 30, "account_default": 20
+    },
+    "conflict_margin": 5,
+    "confidence": {"high": 70, "medium": 40},
+    "children_majority_min_share": 0.5,
+    "workflow_filter_tag_keys": ["team"],
+    "normalize_team_case": true
+  },
+  "name_rules": [
+    {
+      "id": "prefix-team",
+      "enabled": true,
+      "description": "The team is the first word of the name when it is followed by - _ : or ]. Matches payments-api-latency and [payments] latency. Replace with YOUR naming convention.",
+      "regex": "^\\[?(?P<team>[A-Za-z0-9]+)[\\]\\-_:]"
+    },
+    {
+      "id": "example-fixed-team",
+      "enabled": false,
+      "description": "Example of a fixed assignment: any policy or workflow with 'platform' in its name belongs to platform.",
+      "regex": "platform",
+      "team": "platform",
+      "applies_to": ["policy", "workflow"],
+      "weight": 55
+    },
+    {
+      "id": "example-nrql-prefix",
+      "enabled": false,
+      "description": "Example of matching the NRQL text instead of the name: appName = 'payments-checkout' gives team payments.",
+      "field": "nrql_query",
+      "regex": "appName\\s*=\\s*'(?P<team>[a-z0-9]+)-",
+      "applies_to": ["condition"]
+    }
+  ],
+  "tag_rules": [
+    {
+      "id": "team-tag",
+      "enabled": true,
+      "tag_key": "team",
+      "weight": 80,
+      "description": "Reads a team tag. Has no effect until entity tags are collected (rows carry a 'tags' field); kept here so tags win automatically once they exist."
+    }
+  ]
+}
