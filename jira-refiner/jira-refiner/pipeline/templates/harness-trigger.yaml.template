@@ -1,0 +1,17 @@
+# Weekly trigger: the report runs every week, the working day before team refinement, so people walk into
+# refinement knowing what needs work. The bootstrap writes one of these per refinement day in setup.yaml.
+# Check which time zone your Harness uses for cron (often UTC); setup.yaml -> schedule.run_time is in that zone.
+# Compare with an existing trigger before importing it into Harness.
+trigger:
+  name: REPLACE_TRIGGER_NAME
+  identifier: REPLACE_TRIGGER_ID
+  enabled: true
+  orgIdentifier: REPLACE_ORG
+  projectIdentifier: REPLACE_PROJECT
+  pipelineIdentifier: jira_backlog_refinement
+  source:
+    type: Scheduled
+    spec:
+      type: Cron
+      spec:
+        expression: REPLACE_CRON_EXPRESSION

@@ -1,0 +1,96 @@
+# Harness pipeline for the Jira backlog refinement report.
+# The bootstrap writes pipeline/harness-pipeline.yaml from this template and setup.yaml:
+#     python -m refiner bootstrap --apply        (or ./bootstrap.sh --apply)
+# It was built without seeing the Fed side's pipelines: compare the generated file with the existing Jira query,
+# Confluence publisher and workbook pipelines before importing it into Harness.
+#
+# Steps, in order:
+#   1. self-check   python -m refiner doctor        (stops the run while anything is left to fill in)
+#   2. export Jira  your existing Jira query commands save JSON into exports/
+#   3. report       python -m refiner snapshot, then python -m refiner report
+#   4. publish      your existing Confluence publisher posts each section listed in confluence/manifest.json
+#   5. keep         save refinement-out/ where leads can open it
+pipeline:
+  name: Jira Backlog Refinement
+  identifier: jira_backlog_refinement
+  orgIdentifier: REPLACE_ORG
+  projectIdentifier: REPLACE_PROJECT
+  properties:
+    ci:
+      codebase:
+        connectorRef: REPLACE_GIT_CONNECTOR
+        repoName: REPLACE_THIS_REPO_NAME
+        build: <+input>
+  stages:
+    - stage:
+        name: Refinement report
+        identifier: refinement_report
+        type: CI
+        spec:
+          cloneCodebase: true
+          infrastructure: REPLACE_INFRASTRUCTURE
+          execution:
+            steps:
+              - step:
+                  type: Run
+                  name: Self-check
+                  identifier: self_check
+                  spec:
+                    connectorRef: REPLACE_IMAGE_CONNECTOR
+                    image: REPLACE_PYTHON_IMAGE
+                    shell: Bash
+                    command: |
+                      python -c "import yaml, openpyxl" 2>/dev/null || pip install -r requirements.txt
+                      python -m refiner doctor
+              - step:
+                  type: Run
+                  name: Export Jira
+                  identifier: export_jira
+                  spec:
+                    connectorRef: REPLACE_IMAGE_CONNECTOR
+                    image: REPLACE_PYTHON_IMAGE
+                    shell: Bash
+                    command: |
+                      mkdir -p exports
+                      # Save four files: exports/current_sprint.json, exports/future_sprints.json,
+                      # exports/backlog.json and exports/epics.json
+                      REPLACE_JIRA_EXPORT_COMMANDS
+              - step:
+                  type: Run
+                  name: Report
+                  identifier: report
+                  spec:
+                    connectorRef: REPLACE_IMAGE_CONNECTOR
+                    image: REPLACE_PYTHON_IMAGE
+                    shell: Bash
+                    command: |
+                      python -c "import yaml, openpyxl" 2>/dev/null || pip install -r requirements.txt
+                      REPLACE_CONTEXT_CLONE_COMMANDS
+                      python -m refiner snapshot --fields jira_fields.yaml \
+                        --current exports/current_sprint.json --future exports/future_sprints.json \
+                        --backlog exports/backlog.json --epics exports/epics.json --out snapshot.json
+                      python -m refiner doctor --snapshot snapshot.json
+                      python -m refiner report --snapshot snapshot.json --rules rules.yaml \
+                        --context REPLACE_CONTEXT_FOLDER --out-dir refinement-out
+              - step:
+                  type: Run
+                  name: Publish to Confluence
+                  identifier: publish_confluence
+                  spec:
+                    connectorRef: REPLACE_IMAGE_CONNECTOR
+                    image: REPLACE_PYTHON_IMAGE
+                    shell: Bash
+                    command: |
+                      # Publish each section in refinement-out/confluence/manifest.json between its start and end markers.
+                      REPLACE_CONFLUENCE_PUBLISH_COMMANDS
+              - step:
+                  type: Run
+                  name: Keep the report
+                  identifier: keep_report
+                  spec:
+                    connectorRef: REPLACE_IMAGE_CONNECTOR
+                    image: REPLACE_PYTHON_IMAGE
+                    shell: Bash
+                    command: |
+                      # Save refinement-out/ (workbook, update pack, changes.csv) where leads can open it.
+                      REPLACE_SAVE_REPORT_COMMANDS

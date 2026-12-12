@@ -1,0 +1,137 @@
+# MADE-UP ANSWERS for tests. setup.yaml - EVERY value the Fed side supplies, in one place.
+#
+# HOW TO USE IT
+#   1. Fill in what you know. A value that still starts with REPLACE_ counts as "not answered yet" and is skipped,
+#      so you can fill this in a little at a time.
+#   2. See what would change:   ./bootstrap.sh            (or: python -m refiner bootstrap)
+#   3. Make the changes:        ./bootstrap.sh --apply    (or: python -m refiner bootstrap --apply)
+#   4. Repeat whenever an answer changes. Running it twice changes nothing; old files are kept in .bootstrap-backup/.
+#
+# The bootstrap copies these answers into rules.yaml, jira_fields.yaml, the Harness pipeline and weekly triggers
+# (pipeline/), and REFERENCES.md. Rules that are about refinement itself (thresholds, work patterns, label
+# suggestions) stay in rules.yaml: edit them there.
+#
+# KEEP IT SAFE: names, IDs and URLs only. Never put passwords, tokens or other secrets in this file. Harness keeps
+# secrets; refer to them by name inside the command blocks below (for example <+secrets.getValue("jira_token")>).
+setup_version: 1
+
+# ---------------------------------------------------------------------------
+# Jira (Data Center)
+# ---------------------------------------------------------------------------
+jira:
+  base_url: https://jira.example.gov            # for example https://jira.example.gov (story keys become links)
+  # Field ids from  GET <base_url>/rest/api/2/field  (only "id" and "name" are needed)
+  fields:
+    acceptance_criteria: customfield_10100   # for example customfield_12345
+    story_points: customfield_10101                 # for example customfield_10002
+    epic_link: customfield_10102                       # for example customfield_10008
+    sprint: customfield_10103                             # for example customfield_10004
+  # Where epic names and dates live. Jira Data Center has no standard epic START date: use a field your team
+  # fills in (for example Target start), or "" for none.
+  epic_fields:
+    name: summary                            # "summary", or the id of the Epic Name field
+    start_date: customfield_10200
+    end_date: duedate                        # "duedate" is Jira's own due date
+  issue_types: [Story, Spike]                # the issue types to check, exactly as Jira names them
+  done_statuses: [Done, Closed]              # statuses that mean finished (for stories and epics)
+
+# ---------------------------------------------------------------------------
+# Teams. One entry per team. The refinement day decides when the weekly report runs.
+# ---------------------------------------------------------------------------
+teams:
+  - name: Platform
+    jira_label: team-pet
+    github_topic: pet
+    refinement_day: Wednesday
+    board_ids: ["101"]
+    possible_repos: [platform-pipelines, pet-tools]
+  - name: Save
+    jira_label: team-save
+    github_topic: save
+    refinement_day: monday
+    board_ids: ["102"]
+    possible_repos: [payments-save-api]
+
+# ---------------------------------------------------------------------------
+# The weekly run
+# ---------------------------------------------------------------------------
+schedule:
+  run_time: "12:00"                          # HH:MM, in the time zone your Harness uses for cron (often UTC)
+  cron_timezone: UTC                         # written on the trigger as a reminder; change the time, not this, to move the run
+
+# ---------------------------------------------------------------------------
+# How your teams write and label stories (copied into rules.yaml)
+# ---------------------------------------------------------------------------
+labels:
+  required_on_every_story: [program-x]                # labels EVERY checked story needs, for example [program-x]
+  allowed: []                                # if set, any other label is flagged. [] means any label is fine
+technology_names: [terraform, ansible]                # names that should start titles, for example [terraform, ansible]
+allowed_roles: [platform engineer, project lead]                            # roles allowed in "As a ...", for example [platform engineer]. [] means any
+
+# ---------------------------------------------------------------------------
+# Confluence: copy the marker format from the existing publisher. {id} becomes the section id.
+# ---------------------------------------------------------------------------
+confluence:
+  marker_start: "[[{id}:start]]"         # for example "<!-- {id} START -->"
+  marker_end: "[[{id}:end]]"             # for example "<!-- {id} END -->"
+  include_markers: false                     # true if the section files should contain the markers themselves
+
+# ---------------------------------------------------------------------------
+# Harness. Copy names from your existing pipelines (names only, never secret values).
+# ---------------------------------------------------------------------------
+harness:
+  org: program_org
+  project: platform
+  git_connector: github_program       # the connector that can clone THIS repository
+  this_repo_name: jira-refiner
+  image_connector: nexus_docker
+  python_image: nexus.example.gov/python:3.12         # a Python 3.9+ image your pipelines already use
+  # Paste the "infrastructure:" block from an existing pipeline, indented under this key. Example shape:
+  #   infrastructure:
+  #     type: KubernetesDirect
+  #     spec: {connectorRef: my_k8s, namespace: ci}
+  infrastructure:
+    type: KubernetesDirect
+    spec:
+      connectorRef: program_k8s
+      namespace: ci
+  # Shell commands, copied from the existing Jira query pipeline. They must save four files:
+  # exports/current_sprint.json, exports/future_sprints.json, exports/backlog.json, exports/epics.json
+  jira_export_commands: |
+    curl -s -H "Authorization: Bearer $JIRA_TOKEN" "$JIRA/rest/agile/1.0/board/101/backlog?expand=names" > exports/backlog.json
+    echo "the other three exports go here" 
+  # Shell commands from the existing Confluence publisher: publish each section in
+  # refinement-out/confluence/manifest.json between its start and end markers.
+  confluence_publish_commands: ./publish-sections.sh refinement-out/confluence/manifest.json
+  # Shell commands that save refinement-out/ where leads can open it (copy from the workbook example pipeline).
+  save_report_commands: echo save refinement-out
+
+# ---------------------------------------------------------------------------
+# The context repo (the program metrics repo): where story-writing context lives.
+# ---------------------------------------------------------------------------
+context_repo:
+  url: https://github.example.gov/program/program-metrics.git
+  # Commands that clone it into context-repo/. Leave as default to use plain git; change them to match how your
+  # pipelines clone with a connector.
+  clone_commands: "git clone --depth 1 {url} context-repo"
+  folder: context-repo/docs                  # the folder holding hints.yaml and the markdown context files
+
+# ---------------------------------------------------------------------------
+# Repos the next assistant should read for patterns (written to REFERENCES.md). Do not copy content out of them.
+# ---------------------------------------------------------------------------
+reference_repos:
+  - name: harness-jira-query
+    url: https://github.example.gov/program/harness-jira-query
+    why: The existing Harness pipeline that queries Jira (pattern for the export commands)
+  - name: confluence-publisher
+    url: ""
+    why: The existing Confluence publisher (marker format, how it takes the HTML body)
+  - name: workbook-publish
+    url: ""
+    why: The example pipeline that creates workbooks (compare with refiner/workbook.py)
+  - name: harness-templates
+    url: ""
+    why: Shared Harness templates (infrastructure block, connectors, images)
+  - name: program-metrics
+    url: ""
+    why: The context repo (story template, standards) behind the suggestions

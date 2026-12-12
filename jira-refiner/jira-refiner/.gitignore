@@ -1,0 +1,10 @@
+# >>> refiner bootstrap
+# Real Jira data and reports never go into Git. (Managed by the bootstrap: edit outside these lines.)
+exports/
+snapshot.json
+refinement-out/
+context-repo/
+.bootstrap-backup/
+.venv/
+__pycache__/
+# <<< refiner bootstrap
